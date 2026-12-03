@@ -53,6 +53,16 @@ class MaxPooling:
         #       1) You may implement the process with loops                         #
         #############################################################################
 
+        s = self.stride
+        k = self.kernel_size
+        N, C, H, W = x.shape
+        H_out = (H-k) // (s+1)
+        W_out = (W-k) // (s+1)
+        for n in range(N):
+            for c in range(C):
+                for h in range(H_out):
+                    for w in range(W_out):
+                        out[n,c,h,w] = np.max(x[n,c,h*s:h*s+k,w*s:s+k])
         #############################################################################
         #                              END OF YOUR CODE                             #
         #############################################################################
@@ -72,7 +82,20 @@ class MaxPooling:
         #       1) You may implement the process with loops                         #
         #       2) You may find np.unravel_index useful                             #
         #############################################################################
+        s = self.stride
+        k = self.kernel_size
+        N, C, H, W = x.shape   
+        dx = np.zeros(x)
+        for n in range(N):
+                    for c in range(C):
+                        for h in range(H_out):
+                            for w in range(W_out):
+                                 Window = x[n,c, h*s:h*s+k,w*s:w*s+k]
+                                 max_idx = np.unravel_index(np.argmax(Window), Window.shape)
 
+                                 h_idx, w_idx = max_idx
+                                 dx[n,c,h*s+h_idx, w*s+w_idx] += dout[n,c,h,w]
+        self.dx=dx
         #############################################################################
         #                              END OF YOUR CODE                             #
         #############################################################################
